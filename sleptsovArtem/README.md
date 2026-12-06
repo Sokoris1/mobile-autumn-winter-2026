@@ -30,6 +30,12 @@
 - [x] Добавление поста - CreatePostScreen
 - [x] Редактирование, удаление поста - по нажатию на пост
 
+## Дизайн и UI
+- Единая тема и цветовая палитра
+- Единый шрифт Manrope
+- Иконки в навигации
+- Подключенные для дизайна новые зависимости: `@expo/vector-icons`, `expo-font`, `@expo-google-fonts/manrope`.
+
 ## Пара 2 — материалы
 - Тема: JSX / компоненты, Welcome-экран, Bottom Tabs
 - Что сделано: WelcomeScreen, CounterScreen, AboutScreen, табы
