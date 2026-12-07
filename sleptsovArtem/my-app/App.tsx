@@ -16,6 +16,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import { colors, fonts } from './src/theme';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import NameScreen from './src/screens/NameScreen';
 import CounterScreen from './src/screens/CounterScreen';
@@ -27,6 +29,7 @@ import AboutScreen from './src/screens/AboutScreen';
 
 const Tab = createBottomTabNavigator();
 const PostStack = createNativeStackNavigator();
+const RootStack = createNativeStackNavigator();
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -96,6 +99,74 @@ function PostsStackScreen() {
   );
 }
 
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        ...headerOptions,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.tabInactive,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontFamily: fonts.semibold,
+          fontSize: 11,
+          letterSpacing: 0.1,
+        },
+        tabBarIcon: ({ focused, color }) => {
+          const icon = TAB_ICONS[route.name];
+          return (
+            <Ionicons
+              name={focused ? icon.active : icon.inactive}
+              size={22}
+              color={color}
+            />
+          );
+        },
+      })}
+    >
+      <Tab.Screen
+        name="Welcome"
+        component={WelcomeScreen}
+        options={{ title: 'Главная', tabBarLabel: 'Главная' }}
+      />
+      <Tab.Screen
+        name="Name"
+        component={NameScreen}
+        options={{ title: 'Имя', tabBarLabel: 'Имя' }}
+      />
+      <Tab.Screen
+        name="Counter"
+        component={CounterScreen}
+        options={{ title: 'Счётчик', tabBarLabel: 'Счётчик' }}
+      />
+      <Tab.Screen
+        name="Timer"
+        component={TimerScreen}
+        options={{ title: 'Таймер', tabBarLabel: 'Таймер' }}
+      />
+      <Tab.Screen
+        name="Posts"
+        component={PostsStackScreen}
+        options={{
+          headerShown: false,
+          title: 'Посты',
+          tabBarLabel: 'Посты',
+        }}
+      />
+      <Tab.Screen
+        name="About"
+        component={AboutScreen}
+        options={{ title: 'О нас', tabBarLabel: 'О нас' }}
+      />
+    </Tab.Navigator>
+  );
+}
+
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,
@@ -119,69 +190,17 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <NavigationContainer theme={navigationTheme}>
-        <Tab.Navigator
-          screenOptions={({ route }) => ({
-            ...headerOptions,
-            tabBarActiveTintColor: colors.primary,
-            tabBarInactiveTintColor: colors.tabInactive,
-            tabBarStyle: {
-              backgroundColor: colors.surface,
-              borderTopColor: colors.border,
-              borderTopWidth: StyleSheet.hairlineWidth,
-              paddingTop: 6,
-            },
-            tabBarLabelStyle: {
-              fontFamily: fonts.semibold,
-              fontSize: 11,
-              letterSpacing: 0.1,
-            },
-            tabBarIcon: ({ focused, color }) => {
-              const icon = TAB_ICONS[route.name];
-              return (
-                <Ionicons
-                  name={focused ? icon.active : icon.inactive}
-                  size={22}
-                  color={color}
-                />
-              );
-            },
-          })}
+        <RootStack.Navigator
+          initialRouteName="Login"
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
         >
-          <Tab.Screen
-            name="Welcome"
-            component={WelcomeScreen}
-            options={{ title: 'Главная', tabBarLabel: 'Главная' }}
-          />
-          <Tab.Screen
-            name="Name"
-            component={NameScreen}
-            options={{ title: 'Имя', tabBarLabel: 'Имя' }}
-          />
-          <Tab.Screen
-            name="Counter"
-            component={CounterScreen}
-            options={{ title: 'Счётчик', tabBarLabel: 'Счётчик' }}
-          />
-          <Tab.Screen
-            name="Timer"
-            component={TimerScreen}
-            options={{ title: 'Таймер', tabBarLabel: 'Таймер' }}
-          />
-          <Tab.Screen
-            name="Posts"
-            component={PostsStackScreen}
-            options={{
-              headerShown: false,
-              title: 'Посты',
-              tabBarLabel: 'Посты',
-            }}
-          />
-          <Tab.Screen
-            name="About"
-            component={AboutScreen}
-            options={{ title: 'О нас', tabBarLabel: 'О нас' }}
-          />
-        </Tab.Navigator>
+          <RootStack.Screen name="Login" component={LoginScreen} />
+          <RootStack.Screen name="Register" component={RegisterScreen} />
+          <RootStack.Screen name="Main" component={MainTabs} />
+        </RootStack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
   );
