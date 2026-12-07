@@ -9,15 +9,18 @@ import {
   Platform,
   ScrollView,
   Keyboard,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius, shadows, spacing } from '../theme';
+import { useAuth } from '../auth/AuthContext';
 
-type FocusedField = 'username' | 'password' | null;
+type FocusedField = 'email' | 'password' | null;
 
 type Errors = {
-  username?: string;
+  email?: string;
   password?: string;
 };
 
@@ -25,27 +28,28 @@ type Props = {
   navigation: any;
 };
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function LoginScreen({ navigation }: Props) {
-  const [username, setUsername] = useState('');
+  const { signIn } = useAuth();
+
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<FocusedField>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [submitting, setSubmitting] = useState(false);
 
-  function goToMain() {
-    Keyboard.dismiss();
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Main' }],
-    });
-  }
-
-  function handleSubmit() {
+  async function handleSubmit() {
     const nextErrors: Errors = {};
+    const trimmedEmail = email.trim();
 
-    if (!username.trim()) {
-      nextErrors.username = 'Введите логин';
+    if (!trimmedEmail) {
+      nextErrors.email = 'Введите email';
+    } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      nextErrors.email = 'Введите корректный email';
     }
+
     if (!password) {
       nextErrors.password = 'Введите пароль';
     }
@@ -56,11 +60,22 @@ export default function LoginScreen({ navigation }: Props) {
       return;
     }
 
-    goToMain();
+    Keyboard.dismiss();
+    setSubmitting(true);
+
+    try {
+      await signIn(trimmedEmail, password);
+    } catch (error) {
+      setSubmitting(false);
+      Alert.alert(
+        'Ошибка входа',
+        error instanceof Error ? error.message : 'Не удалось войти'
+      );
+    }
   }
 
-  function handleUsernameChange(value: string) {
-    setUsername(value);
+  function handleEmailChange(value: string) {
+    setEmail(value);
     setErrors({});
   }
 
@@ -85,27 +100,29 @@ export default function LoginScreen({ navigation }: Props) {
             <Text style={styles.subtitle}>Войдите, чтобы продолжить</Text>
 
             <View style={styles.card}>
-              <Text style={styles.label}>Логин</Text>
+              <Text style={styles.label}>Email</Text>
               <TextInput
                 style={[
                   styles.input,
-                  focused === 'username' && styles.inputFocused,
+                  focused === 'email' && styles.inputFocused,
                 ]}
-                value={username}
-                onChangeText={handleUsernameChange}
-                onFocus={() => setFocused('username')}
+                value={email}
+                onChangeText={handleEmailChange}
+                onFocus={() => setFocused('email')}
                 onBlur={() => setFocused(null)}
-                placeholder="Введите логин"
+                placeholder="you@example.com"
                 placeholderTextColor={colors.textSoft}
                 selectionColor={colors.primary}
                 autoCapitalize="none"
                 autoCorrect={false}
-                textContentType="username"
-                autoComplete="username"
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                autoComplete="email"
                 returnKeyType="next"
+                editable={!submitting}
               />
-              {errors.username && (
-                <Text style={styles.error}>{errors.username}</Text>
+              {errors.email && (
+                <Text style={styles.error}>{errors.email}</Text>
               )}
 
               <Text style={[styles.label, styles.labelSpaced]}>Пароль</Text>
@@ -131,6 +148,7 @@ export default function LoginScreen({ navigation }: Props) {
                   autoComplete="current-password"
                   returnKeyType="done"
                   onSubmitEditing={handleSubmit}
+                  editable={!submitting}
                 />
                 <Pressable
                   accessibilityRole="button"
@@ -156,30 +174,29 @@ export default function LoginScreen({ navigation }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel="Войти"
                 onPress={handleSubmit}
+                disabled={submitting}
                 style={({ pressed }) => [
                   styles.button,
-                  pressed && styles.buttonPressed,
+                  submitting && styles.buttonDisabled,
+                  pressed && !submitting && styles.buttonPressed,
                 ]}
               >
-                <Text style={styles.buttonText}>Войти</Text>
+                {submitting ? (
+                  <ActivityIndicator color={colors.white} />
+                ) : (
+                  <Text style={styles.buttonText}>Войти</Text>
+                )}
               </Pressable>
             </View>
 
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate('Register')}
-              style={styles.footerLink}
+              disabled={submitting}
+              style={[styles.footerLink, submitting && styles.linkDisabled]}
             >
               <Text style={styles.footerText}>Нет аккаунта? </Text>
               <Text style={styles.footerTextStrong}>Зарегистрироваться</Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={goToMain}
-              style={styles.skipButton}
-            >
-              <Text style={styles.skipText}>Продолжить без входа</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -298,6 +315,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     ...shadows.floating,
   },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
   buttonPressed: {
     backgroundColor: colors.primaryPressed,
     transform: [{ scale: 0.99 }],
@@ -313,6 +333,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
   },
+  linkDisabled: {
+    opacity: 0.5,
+  },
   footerText: {
     fontFamily: fonts.regular,
     fontSize: 14,
@@ -322,16 +345,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.primary,
-  },
-  skipButton: {
-    alignSelf: 'center',
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  skipText: {
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    color: colors.textMuted,
   },
 });
