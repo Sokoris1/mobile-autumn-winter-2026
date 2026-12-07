@@ -60,12 +60,16 @@ const navigationTheme = {
 };
 
 const headerOptions = {
-  headerStyle: { backgroundColor: colors.background },
+  headerStyle: {
+    backgroundColor: colors.background,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   headerShadowVisible: false,
   headerTitleAlign: 'left' as const,
   headerTitleStyle: {
     fontFamily: fonts.bold,
-    fontSize: 18,
+    fontSize: 20,
     color: colors.text,
   },
   headerTintColor: colors.text,
@@ -110,20 +114,19 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopWidth: 1,
           paddingTop: 6,
         },
         tabBarLabelStyle: {
-          fontFamily: fonts.semibold,
-          fontSize: 11,
-          letterSpacing: 0.1,
+          fontFamily: fonts.medium,
+          fontSize: 10,
         },
         tabBarIcon: ({ focused, color }) => {
           const icon = TAB_ICONS[route.name];
           return (
             <Ionicons
               name={focused ? icon.active : icon.inactive}
-              size={22}
+              size={20}
               color={color}
             />
           );
