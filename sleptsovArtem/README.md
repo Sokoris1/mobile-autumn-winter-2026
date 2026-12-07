@@ -36,6 +36,12 @@
 - Иконки в навигации
 - Подключенные для дизайна новые зависимости: `@expo/vector-icons`, `expo-font`, `@expo-google-fonts/manrope`.
 
+### Lab 5 — Login / Registration UI
+- [x] LoginScreen и RegisterScreen
+- [x] Локальная валидация и показ пароля
+- [x] Переходы между экранами «Войти»/«Регистрация» и «Продолжить без входа»
+- [x] Связь с бэкендам не реализована
+
 ## Пара 2 — материалы
 - Тема: JSX / компоненты, Welcome-экран, Bottom Tabs
 - Что сделано: WelcomeScreen, CounterScreen, AboutScreen, табы
